@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.CheckinMapper">
+
+    <sql id="Base_Column_List">
+        id,order_id,type_id,space_id,user_id,in_time,out_time,seat_id
+    </sql>
+
+    <select id="selectAll" resultType="com.example.entity.Checkin">
+        select checkin.*, type.name as typeName, space.name as spaceName, user.name as userName, seat.name as seatName
+        from checkin
+        left join type on checkin.type_id = type.id
+        left join space on checkin.space_id = space.id
+        left join user on checkin.user_id = user.id
+        left join seat on checkin.seat_id = seat.id
+
+        <where>
+            <if test="id != null"> and id= #{id}</if>
+            <if test="orderId != null"> and checkin.order_id like concat('%', #{orderId}, '%')</if>
+            <if test="typeId != null"> and type_id= #{typeId}</if>
+            <if test="spaceId != null"> and checkin.space_id= #{spaceId}</if>
+            <if test="userId != null"> and user_id= #{userId}</if>
+            <if test="inTime != null"> and in_time= #{inTime}</if>
+            <if test="outTime != null"> and out_time= #{outTime}</if>
+            <if test="seatId != null"> and seat_id= #{seatId}</if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectById" resultType="com.example.entity.Checkin">
+        select
+        <include refid="Base_Column_List" />
+        from checkin
+        where id = #{id}
+    </select>
+
+    <delete id="deleteById">
+        delete from checkin
+        where  id = #{id}
+    </delete>
+
+    <insert id="insert" parameterType="com.example.entity.Checkin" useGeneratedKeys="true">
+        insert into checkin
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="orderId != null">order_id,</if>
+            <if test="typeId != null">type_id,</if>
+            <if test="spaceId != null">space_id,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="inTime != null">in_time,</if>
+            <if test="outTime != null">out_time,</if>
+            <if test="seatId != null">seat_id,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="orderId != null">#{orderId},</if>
+            <if test="typeId != null">#{typeId},</if>
+            <if test="spaceId != null">#{spaceId},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="inTime != null">#{inTime},</if>
+            <if test="seatId != null">#{seatId},</if>
+        </trim>
+    </insert>
+
+    <update id="updateById" parameterType="com.example.entity.Checkin">
+        update checkin
+        <set>
+            <if test="orderId != null">
+                order_id = #{orderId},
+            </if>
+            <if test="typeId != null">
+                type_id = #{typeId},
+            </if>
+            <if test="spaceId != null">
+                space_id = #{spaceId},
+            </if>
+            <if test="userId != null">
+                user_id = #{userId},
+            </if>
+            <if test="inTime != null">
+                in_time = #{inTime},
+            </if>
+            <if test="outTime != null">
+                out_time = #{outTime},
+            </if>
+            <if test="seatId != null">
+                seat_id = #{seatId},
+            </if>
+        </set>
+        where id = #{id} 
+    </update>
+
+</mapper>
